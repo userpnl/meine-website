@@ -1,0 +1,158 @@
+<!-- HTML-Datei -->
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Sudoku mit Anmeldung & Designfarben</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            background-color: #f0f0f0;
+            padding: 20px;
+        }
+        .login-container, .sudoku-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            width: 300px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        input[type="text"], input[type="email"], input[type="color"], input[type="number"] {
+            width: 100%;
+            margin: 5px 0 10px 0;
+            padding: 8px;
+            font-size: 1em;
+        }
+        button {
+            padding: 10px;
+            width: 100%;
+            font-size: 1em;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+        #sudoku-grid {
+            border-collapse: collapse;
+        }
+        #sudoku-grid td {
+            border: 1px solid #333;
+            width: 50px;
+            height: 50px;
+            text-align: center;
+        }
+        #sudoku-grid input {
+            width: 90%;
+            height: 90%;
+            text-align: center;
+            font-size: 1.2em;
+            border: none;
+        }
+        td:nth-child(3n) {border-right: 2px solid #000;}
+        tr:nth-child(3n) td {border-bottom: 2px solid #000;}
+        .error {background-color: #ffcccc;}
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <h2>Anmeldung</h2>
+    <input type="text" id="username" placeholder="Benutzername">
+    <input type="email" id="email" placeholder="E-Mail">
+    <label>Hintergrundfarbe:</label>
+    <input type="color" id="bg-color" value="#f0f0f0">
+    <label>Button-Farbe:</label>
+    <input type="color" id="btn-color" value="#007BFF">
+    <button onclick="login()">Anmelden</button>
+</div>
+
+<div class="sudoku-container" style="display:none;">
+    <table id="sudoku-grid"></table>
+    <button id="check-btn" onclick="checkSudoku()">Überprüfen</button>
+    <button id="new-btn" onclick="newGame()">Neues Spiel</button>
+</div>
+
+<script>
+// Sudoku-Rätsel
+const puzzles = [
+    [[5,3,0,0,7,0,0,0,0],[6,0,0,1,9,5,0,0,0],[0,9,8,0,0,0,0,6,0],
+     [8,0,0,0,6,0,0,0,3],[4,0,0,8,0,3,0,0,1],[7,0,0,0,2,0,0,0,6],
+     [0,6,0,0,0,0,2,8,0],[0,0,0,4,1,9,0,0,5],[0,0,0,0,8,0,0,7,9]]
+];
+let grid;
+
+// Create Sudoku grid
+function createGrid() {
+    const table = document.getElementById("sudoku-grid");
+    table.innerHTML = "";
+    for(let i = 0; i < 9; i++) {
+        const row = document.createElement("tr");
+        for(let j = 0; j < 9; j++){
+            const cell = document.createElement("td");
+            const input = document.createElement("input");
+            input.type = "number";
+            input.min = 1; input.max = 9;
+            if(grid[i][j] !== 0){input.value = grid[i][j]; input.disabled = true;}
+            cell.appendChild(input);
+            row.appendChild(cell);
+        }
+        table.appendChild(row);
+    }
+}
+
+// Check Sudoku inputs
+function checkSudoku(){
+    const table = document.getElementById("sudoku-grid");
+    let valid = true;
+    for(let i=0;i<9;i++){
+        for(let j=0;j<9;j++){
+            const val = table.rows[i].cells[j].firstChild.value;
+            const cell = table.rows[i].cells[j];
+            if(val === "" || val < 1 || val > 9){
+                cell.classList.add("error"); valid=false;
+            } else { cell.classList.remove("error"); }
+        }
+    }
+    alert(valid? "Alle Eingaben scheinen valide zu sein!" : "Fehlerhafte Eingaben gefunden!");
+}
+
+// Neues Spiel
+function generateRandomPuzzle(){const index=Math.floor(Math.random()*puzzles.length); return puzzles[index].map(r=>r.slice());}
+function newGame(){grid = generateRandomPuzzle(); createGrid();}
+
+// Anmeldung & Design speichern
+function login(){
+    const username = document.getElementById("username").value;
+    const email = document.getElementById("email").value;
+    const bgColor = document.getElementById("bg-color").value;
+    const btnColor = document.getElementById("btn-color").value;
+
+    if(!username || !email){alert("Bitte fülle alle Felder aus!"); return;}
+
+    localStorage.setItem("username", username);
+    localStorage.setItem("email", email);
+    localStorage.setItem("bgColor", bgColor);
+    localStorage.setItem("btnColor", btnColor);
+
+    document.body.style.backgroundColor = bgColor;
+    document.querySelectorAll("button").forEach(b => b.style.backgroundColor = btnColor);
+
+    document.querySelector(".login-container").style.display = "none";
+    document.querySelector(".sudoku-container").style.display = "block";
+
+    newGame();
+}
+
+// Falls Daten vorhanden, automatisch anwenden
+window.onload = function(){
+    const savedBg = localStorage.getItem("bgColor");
+    const savedBtn = localStorage.getItem("btnColor");
+    if(savedBg){document.body.style.backgroundColor=savedBg;}
+    if(savedBtn){document.querySelectorAll("button").forEach(b=>b.style.backgroundColor=savedBtn);}
+}
+</script>
+</body>
+</html>
